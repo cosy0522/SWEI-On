@@ -1,0 +1,46 @@
+TITLE: 부산대학교 AI융합교육원
+
+=== NAV / MENU STRUCTURE ===
+[Nav block: nav id=menuUItop class=['menuUItop']]
+  - AI융합교육원 (/swedu/16138/subview.do)
+  - ACEI (/swedu/16138/subview.do)
+  - 연혁 (/swedu/16139/subview.do)
+  - 조직도 (/swedu/16140/subview.do)
+  - 오시는길 (/swedu/16141/subview.do)
+  - 홍보자료 (/swedu/16142/subview.do)
+  - 갤러리 (/swedu/16143/subview.do)
+  - SW중심대학 (/swedu/16144/subview.do)
+  - AI부트캠프 (/swedu/16145/subview.do)
+  - AI교육 (/swedu/16160/subview.do)
+  - AI기본교육 (/swedu/16160/subview.do)
+  - AI융합교육 (/swedu/16164/subview.do)
+  - AI전공교육 (/swedu/16166/subview.do)
+  - 온라인 AI교육 (/swedu/16170/subview.do)
+  - 산학협력 (/swedu/16172/subview.do)
+  - AI취업 (/swedu/16172/subview.do)
+  - AI창업 (/swedu/16176/subview.do)
+  - 국내외 인턴십 (/swedu/16152/subview.do)
+  - 가치확산 (/swedu/16153/subview.do)
+  - AI가치확산 현황 (/swedu/16153/subview.do)
+  - AI교육지원 (/swedu/16178/subview.do)
+  - 부트캠프 (/swedu/16180/subview.do)
+  - AI분야 부트캠프 (/swedu/16180/subview.do)
+  - 커뮤니티 (/swedu/16156/subview.do)
+  - 공지사항 (/swedu/16156/subview.do)
+  - 자료실 (/swedu/16157/subview.do)
+  - Q&A (/swedu/16158/subview.do)
+  - 자유게시판 (/swedu/16159/subview.do)
+  - 사이트맵 (/swedu/16184/subview.do)
+  - 사이트맵 (/swedu/16184/subview.do)
+  - 로그인 (/swedu/16185/subview.do)
+
+=== MAIN HEADINGS & SECTIONS ===
+  <h2> 메인_비주얼
+  <h2> Notice
+  <h2> News
+  <h2> Photo Gallery
+  <h2> Quick Menu
+  <h2> 메인_풋터공통배너
+
+=== FOOTER INFO ===
+개인정보처리방침 청렴센터 청탁금지법안내 정보공개(청구) 페이스북 유튜브 인스타그램 [46241] (46241) 부산광역시 금정구 부산대학로63번길 2 (장전동) 부산대학교 AI융합교육원 TEL : 051-510-3737, 3738, 3337 COPYRIGHT(C) PUSAN NATIONAL UNIVERSITY.ALL RIGHTS RESERVED. 관련사이트 바로가기 부산대학교 입학안내 학생지원시스템 PLATO AX·정보화혁신본부 도서관 취업전략과 인터넷증명발급 교수학습지원센터 효원상담원 대학생활원 발전기금

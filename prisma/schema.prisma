@@ -1,0 +1,304 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  name         String
+  passwordHash String
+  role         String         @default("EDITOR") // SUPER_ADMIN | APPROVER | EDITOR
+  isActive     Boolean        @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  sessions     AdminSession[]
+  revisions    ConfigRevision[]
+  auditLogs    AuditLog[]
+}
+
+model AdminSession {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SiteConfigState {
+  key           String   @id @default("main")
+  version       Int      @default(1)
+  publishedJson String
+  draftJson     String
+  draftStatus   String   @default("PUBLISHED") // DRAFT | PENDING_REVIEW | PUBLISHED | REJECTED
+  rejectReason  String?
+  submittedBy   String?
+  approvedBy    String?
+  publishedAt   DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model ConfigRevision {
+  id           String     @id @default(cuid())
+  version      Int
+  summary      String
+  snapshotJson String
+  actorId      String?
+  actorName    String?
+  createdAt    DateTime   @default(now())
+
+  actor        AdminUser? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+}
+
+model Notice {
+  id               String    @id @default(cuid())
+  slug             String    @unique
+  postedOn         String
+  title            String
+  category         String
+  subcategory      String
+  programType      String    @default("SW중심대학") // SW중심대학 | AI부트캠프 | 산학·가치확산 | 외부연계
+  origin           String    @default("교내") // 교내 | 교외
+  org              String
+  target           String
+  applyPeriod      String
+  schedule         String    @default("")
+  scale            String    @default("")
+  benefit          String    @default("")
+  howToApply       String    @default("원문 참조")
+  statusLabel      String    @default("접수중")
+  endDate          String    @default("")
+  url              String    @default("")
+  posterUrl        String    @default("")
+  collegesJson     String    @default("[]")
+  deptsJson        String    @default("[]")
+  gradesJson       String    @default("[]")
+  course           String    @default("전체") // 전체 | 학부 | 대학원 | 일반·지역
+  trackTagsJson    String    @default("[]") // AI기본교육, AI융합교육, AI전공교육, AI부트캠프 등
+  memo             String    @default("")
+  viewCount        Int       @default(0)
+  interestCount    Int       @default(0)
+  isFeatured       Boolean   @default(false)
+
+  workflowStatus   String    @default("PUBLISHED") // DRAFT | PENDING_REVIEW | PUBLISHED | REJECTED | ARCHIVED
+  draftPayloadJson String?
+  rejectReason     String?
+  updatedByName    String?
+  approvedByName   String?
+  publishedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model Banner {
+  id               String    @id @default(cuid())
+  title            String
+  subtitle         String    @default("")
+  eyebrow          String    @default("")
+  ctaText          String    @default("자세히 보기")
+  ctaLink          String    @default("#all")
+  imageUrl         String    @default("")
+  placement        String    @default("HERO_PROMO") // HERO_PROMO | POPUP | FOOTER
+  startDate        String    @default("")
+  endDate          String    @default("")
+  sortOrder        Int       @default(0)
+  isVisible        Boolean   @default(true)
+
+  workflowStatus   String    @default("PUBLISHED") // DRAFT | PENDING_REVIEW | PUBLISHED | REJECTED
+  draftPayloadJson String?
+  rejectReason     String?
+  updatedByName    String?
+  approvedByName   String?
+  publishedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model CommunityPost {
+  id               String    @id @default(cuid())
+  boardType        String    // NOTICE | RESOURCES | QNA | FREE | GALLERY | PRESS
+  title            String
+  content          String
+  authorName       String    @default("AI융합교육원")
+  isPinned         Boolean   @default(false)
+  thumbnailUrl     String    @default("")
+  attachmentsJson  String    @default("[]")
+  answerContent    String    @default("")
+  answeredAt       DateTime?
+  viewCount        Int       @default(0)
+
+  workflowStatus   String    @default("PUBLISHED") // DRAFT | PENDING_REVIEW | PUBLISHED | REJECTED
+  draftPayloadJson String?
+  rejectReason     String?
+  updatedByName    String?
+  approvedByName   String?
+  publishedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model AcademicEvent {
+  id         String   @id @default(cuid())
+  title      String
+  shortLabel String
+  startDate  String
+  endDate    String
+  category   String   @default("교육원") // 교육원 | 학사
+  createdAt  DateTime @default(now())
+}
+
+model Feedback {
+  id          String   @id @default(cuid())
+  kind        String   // wrong-info | missing | idea | bug | praise | other
+  message     String
+  noticeTitle String?
+  device      String   @default("desktop")
+  status      String   @default("OPEN") // OPEN | RESOLVED
+  createdAt   DateTime @default(now())
+}
+
+model AuditLog {
+  id         String     @id @default(cuid())
+  actorId    String?
+  actorName  String
+  actorRole  String
+  action     String     // CREATE | UPDATE_DRAFT | SUBMIT | APPROVE | REJECT | DELETE | ROLLBACK | BACKUP | RESTORE | USER_CHANGE
+  targetType String     // SITE_CONFIG | NOTICE | BANNER | COMMUNITY | USER | BACKUP
+  targetId   String
+  summary    String
+  beforeJson String?
+  afterJson  String?
+  createdAt  DateTime   @default(now())
+
+  actor      AdminUser? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+}
+
+model PartnerProposal {
+  id                 String   @id @default(cuid())
+  proposalType       String   @default("INDUSTRY_PROJECT") // INTERNSHIP | INDUSTRY_PROJECT | HYBRID
+  companyName        String
+  companyWebsite     String   @default("")
+  industry           String   @default("AI·SW")
+  companySize        String   @default("중소·벤처기업")
+  title              String
+  topicSummary       String
+  requiredSkillsJson String   @default("[]")
+  headcount          String   @default("2~3명")
+  duration           String   @default("8주 (방학 중)")
+  workMode           String   @default("하이브리드") // 현장근무 | 하이브리드 | 원격·비대면 | 캠퍼스 산학멘토링
+  compensationType   String   @default("유급(인건비 지급)") // 유급(인건비 지급) | 장학금·활동비 지원 | 학점연계(무급) | 협의 후 결정
+  compensationDetail String   @default("")
+  contactName        String
+  contactEmail       String
+  contactPhone       String
+  status             String   @default("PENDING") // PENDING | APPROVED | MATCHED | CLOSED | REJECTED
+  adminNote          String   @default("")
+  isPublic           Boolean  @default(false)
+  interestCount      Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model TalentProfile {
+  id               String   @id @default(cuid())
+  codeName         String   @unique
+  headline         String
+  completedProgram String
+  major            String
+  skillsJson       String   @default("[]")
+  projectSummary   String
+  awardOrCert      String   @default("")
+  availableFrom    String   @default("즉시 가능")
+  desiredRole      String   @default("AI 엔지니어")
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model TalentRecommendationRequest {
+  id                     String   @id @default(cuid())
+  companyName            String
+  companyWebsite         String   @default("")
+  industry               String   @default("AI·SW")
+  positionTitle          String
+  targetProgram          String   @default("무관 (전체 AI 교육 이수생)")
+  requiredSkills         String   @default("")
+  headcount              String   @default("1~2명")
+  duration               String   @default("6개월 인턴 (정규직 전환 검토)")
+  compensationType       String   @default("유급(인건비·급여 지급)")
+  compensationDetail     String   @default("")
+  preferredTalentIdsJson String   @default("[]")
+  jobDescription         String   @default("")
+  contactName            String
+  contactEmail           String
+  contactPhone           String
+  status                 String   @default("PENDING") // PENDING | REVIEWING | RECOMMENDED | CLOSED
+  adminNote              String   @default("")
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+}
+
+model StudentRecord {
+  id                     String    @id @default(cuid())
+  studentNo              String    @unique
+  name                   String
+  college                String    @default("정보의생명공학대학")
+  department             String    @default("정보컴퓨터공학부")
+  grade                  String    @default("4학년")
+  email                  String    @default("")
+  phone                  String    @default("")
+  programName            String    @default("AI부트캠프(첨단산업)")
+  cohort                 String    @default("2026-2학기")
+  completionStatus       String    @default("이수완료") // 우수수료 | 이수완료 | 수강중 | 중도이탈
+  completedAt            String    @default("")
+  score                  Int       @default(85)
+  topcitLevel            String    @default("미응시") // 수준5 | 수준4 | 수준3 | 수준2 | 수준1 | 미응시
+  milestonePoints        Int       @default(0)
+  skillsJson             String    @default("[]")
+  projectTitle           String    @default("")
+  awardHistory           String    @default("")
+  careerStatus           String    @default("재학중") // 취업완료 | 인턴십참여 | 대학원진학 | 창업 | 구직준비 | 재학중
+  companyOrLab           String    @default("")
+  talentRecommendConsent Boolean   @default(false)
+  sheetRowKey            String    @default("")
+  memo                   String    @default("")
+  syncedAt               DateTime?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+}
+
+model GoogleSheetsSyncConfig {
+  key                  String    @id @default("students")
+  ownerEmail           String    @default("cosy0522jdh@gmail.com")
+  spreadsheetUrl       String    @default("")
+  spreadsheetId        String    @default("")
+  sheetName            String    @default("교육이수생_이력DB")
+  appsScriptWebhookUrl String    @default("")
+  webhookSecret        String    @default("")
+  autoSyncEnabled      Boolean   @default(false)
+  lastSyncAt           DateTime?
+  lastSyncStatus       String    @default("READY") // READY | SUCCESS | ERROR
+  lastSyncSummary      String    @default("")
+  updatedAt            DateTime  @updatedAt
+}
+
+model SyncHistoryLog {
+  id            String   @id @default(cuid())
+  direction     String   // PULL_FROM_SHEET | PUSH_TO_SHEET | WEBHOOK_PUSH | CSV_IMPORT
+  status        String   // SUCCESS | ERROR
+  insertedCount Int      @default(0)
+  updatedCount  Int      @default(0)
+  skippedCount  Int      @default(0)
+  summary       String
+  actorEmail    String   @default("cosy0522jdh@gmail.com")
+  createdAt     DateTime @default(now())
+}

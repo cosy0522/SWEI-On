@@ -1,0 +1,10 @@
+node_modules/
+.next/
+prisma/dev.db
+prisma/dev.db-journal
+prisma/seed.db
+public/uploads/
+.env
+.vercel
+tsconfig.tsbuildinfo
+*.log
